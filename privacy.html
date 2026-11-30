@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy · Marc Cawood</title>
+    <meta name="description" content="Privacy policy for the apps on cawoodm.github.io, including FinTool." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      .doc { max-width: 760px; padding-top: 32px; padding-bottom: 48px; }
+      .doc h1 { font-size: 2rem; margin: 0 0 4px; color: #fff; }
+      .doc h2 { font-size: 1.2rem; margin: 32px 0 8px; color: #fff; }
+      .doc .updated { color: var(--muted); margin: 0 0 24px; }
+      .doc li { margin: 4px 0; }
+      .doc code { font-family: var(--mono); font-size: .9em; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap"><a class="brand" href="/">Marc <span>Cawood</span></a>
+        <nav><a href="privacy.html">Privacy</a><a href="toc.html">Terms</a></nav></div>
+    </header>
+    <main class="wrap doc">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: 30 November 2026</p>
+
+      <p>This policy covers the apps published on <a href="https://cawoodm.github.io/">cawoodm.github.io</a>, in particular
+        <a href="https://cawoodm.github.io/fintool/">FinTool</a>, a personal finance app, and its use of Google sign-in for
+        Google Drive backups. The apps are personal, non-commercial projects by Marc Cawood.</p>
+
+      <h2>The short version</h2>
+      <ul>
+        <li>There is no server. The apps run entirely in your browser; I never receive, see or store your data.</li>
+        <li>No accounts, no analytics, no tracking cookies, no advertising.</li>
+        <li>Your data only goes where <em>you</em> send it: your own GitHub repository, your own Google Drive, or an AI provider you choose with your own API key.</li>
+      </ul>
+
+      <h2>Data stored in your browser</h2>
+      <p>FinTool keeps your data (payments, income, mapping rules, notes) and your settings (GitHub repository URL and
+        access token, AI provider keys, filters, chat history) in your browser's local storage on your device. It stays there
+        until you clear it. Nothing of it is sent to me.</p>
+
+      <h2>Google user data (Google Drive backup)</h2>
+      <p>When you choose <strong>Backup → Google Drive</strong>, FinTool asks Google for permission using Google Identity Services.</p>
+      <ul>
+        <li><strong>Scope:</strong> <code>https://www.googleapis.com/auth/drive.file</code> only. This lets FinTool see and change
+          <em>only the files and folders it created itself</em>, not any other files in your Drive.</li>
+        <li><strong>What is accessed:</strong> FinTool creates a folder named “FinTool backups” and uploads a ZIP file of your
+          FinTool data into it. It does not read, list or modify any other files.</li>
+        <li><strong>Where it goes:</strong> directly from your browser to Google's API. The access token is held in the page's
+          memory only, is never stored, and is discarded when you close or reload the page.</li>
+        <li><strong>Sharing:</strong> Google user data is not transferred, sold or shared with anyone, not used for advertising,
+          and not used to train AI models. No human reads it.</li>
+        <li><strong>Revoking access:</strong> at any time under
+          <a href="https://myaccount.google.com/permissions">Google Account → Security → Third-party connections</a>. Backup files
+          stay in your Drive until you delete them.</li>
+      </ul>
+      <p>The use of information received from Google APIs adheres to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.</p>
+
+      <h2>Other services the apps connect to</h2>
+      <p>Only when you use the corresponding feature, your browser talks directly to:</p>
+      <ul>
+        <li><strong>GitHub</strong> (api.github.com, raw.githubusercontent.com) – to read and write the data files in the repository you configure, with your token.</li>
+        <li><strong>Anthropic</strong> (api.anthropic.com) or <strong>OpenRouter</strong> (openrouter.ai) – the chat feature sends your question and the data sets you select (aggregated) using your own API key.</li>
+        <li><strong>Google Search</strong> – when you click the search icon next to a transaction text, it opens in a new window.</li>
+        <li><strong>jsDelivr CDN</strong> – to load open-source libraries (PapaParse, Chart.js, marked).</li>
+        <li><strong>GitHub Pages</strong> – hosts the site; like any web host it may log technical request data (e.g. IP address).</li>
+      </ul>
+      <p>These services process data under their own privacy policies.</p>
+
+      <h2>Your rights</h2>
+      <p>Since I hold no personal data about you, there is nothing for me to disclose, correct or delete. You control all
+        your data: clear your browser storage, delete your repository or Drive files, and revoke tokens at any time. This
+        policy is written with the Swiss Federal Act on Data Protection (FADP/DSG) and the EU GDPR in mind.</p>
+
+      <h2>Children</h2>
+      <p>The apps are not directed at children under 16.</p>
+
+      <h2>Changes</h2>
+      <p>Changes to this policy are published on this page with a new date.</p>
+
+      <h2>Contact</h2>
+      <p>Marc Cawood – questions via <a href="https://github.com/cawoodm/fintool/issues">GitHub issues</a> or
+        <a href="https://github.com/cawoodm">github.com/cawoodm</a>.</p>
+    </main>
+    <footer class="site-footer wrap">
+      <span>&copy; 2026 Marc Cawood</span>
+      <a href="privacy.html">Privacy</a>
+      <a href="toc.html">Terms</a>
+      <a href="//github.com/cawoodm">github.com/cawoodm</a>
+    </footer>
+  </body>
+</html>

@@ -1,6 +1,6 @@
-// Standalone port of the mountain background from terrain.js, rendered with WebGL2.
-// Pass 1 draws the mountains in a fragment shader into an offscreen framebuffer
-// (optionally at a coarser pixel size); pass 2 applies CRT post-processing.
+// Standalone port of the mountain background from terrain.js, rendered with WebGL2 via gfx.js.
+// Each frame: paint the mountains into an offscreen image (optionally at a coarser
+// pixel size), then paint that image onto the canvas through a CRT filter.
 (function () {
 	'use strict';
 
@@ -70,13 +70,6 @@
 	];
 
 	// ---------- Shaders ----------
-
-	var VS = [
-		'#version 300 es',
-		'in vec2 aPos;',
-		'out vec2 vUv;',
-		'void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }'
-	].join('\n');
 
 	var SCENE_FS = [
 		'#version 300 es',
@@ -176,63 +169,21 @@
 	// ---------- State ----------
 
 	var canvas = document.getElementById('canvas');
-	var gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+	var gfx = Gfx.create(canvas);
 	var cfg = clone(DEFAULTS);
 	var state = { w: 0, h: 0, dpr: 1, layers: [], playing: true, last: 0 };
 
-	if (!gl) {
+	if (!gfx) {
 		document.getElementById('view').innerHTML = '<p style="padding:20px">WebGL2 is not available in this browser.</p>';
 		return;
 	}
 
 	function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
-	function compile(type, src) {
-		var s = gl.createShader(type);
-		gl.shaderSource(s, src);
-		gl.compileShader(s);
-		if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-		return s;
-	}
-
-	function program(fs) {
-		var p = gl.createProgram();
-		gl.attachShader(p, compile(gl.VERTEX_SHADER, VS));
-		gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-		gl.bindAttribLocation(p, 0, 'aPos');
-		gl.linkProgram(p);
-		if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-		var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-		for (var i = 0; i < n; i++) {
-			var name = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, '');
-			u[name] = gl.getUniformLocation(p, name);
-		}
-		return { prog: p, u: u };
-	}
-
-	var sceneProg = program(SCENE_FS);
-	var postProg = program(POST_FS);
-
-	// Full-screen triangle pair.
-	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-	gl.enableVertexAttribArray(0);
-	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-	function makeTex(filter) {
-		var t = gl.createTexture();
-		gl.bindTexture(gl.TEXTURE_2D, t);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-		return t;
-	}
-
-	var heightTex = makeTex(gl.NEAREST);
-	var sceneTex = makeTex(gl.NEAREST); // NEAREST keeps big pixels crisp
-	var fbo = gl.createFramebuffer();
-	var sceneSize = [1, 1];
+	var mountainShader = gfx.shader(SCENE_FS); // colours each pixel as sky, mountain or ground
+	var crtShader = gfx.shader(POST_FS);       // copies an image to the screen, optionally as a CRT
+	var heights = gfx.dataTexture();           // every layer's height profile, packed in rows
+	var scene = gfx.image();                   // the mountains before the CRT filter
 
 	// Seeded PRNG (mulberry32) so a configuration is reproducible.
 	function rng(seed) {
@@ -282,19 +233,12 @@
 		// Pack every layer's strip into one R32F texture, TEX_W wide.
 		var data = new Float32Array(TEX_W * Math.max(1, row));
 		state.layers.forEach(function (d) { data.set(d.pts.subarray(0, d.period), d.row * TEX_W); });
-		gl.bindTexture(gl.TEXTURE_2D, heightTex);
-		gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, TEX_W, Math.max(1, row), 0, gl.RED, gl.FLOAT, data);
+		heights.set(TEX_W, Math.max(1, row), data);
 	}
 
 	function resizeScene() {
 		var px = cfg.render.pixelSize;
-		sceneSize = [Math.max(1, Math.ceil(canvas.width / px)), Math.max(1, Math.ceil(canvas.height / px))];
-		gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, sceneSize[0], sceneSize[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-		gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-		gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneTex, 0);
-		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		scene.resize(Math.ceil(canvas.width / px), Math.ceil(canvas.height / px));
 	}
 
 	function resize() {
@@ -317,66 +261,49 @@
 	}
 
 	function draw(time) {
-		var h = state.h, n = Math.min(cfg.layers.length, MAX_LAYERS);
-		var u = sceneProg.u;
+		var h = state.h, g = cfg.ground, c = cfg.crt;
+		var layers = cfg.layers.slice(0, MAX_LAYERS).map(function (l, i) {
+			return { cfg: l, data: state.layers[i] };
+		}).filter(function (l) { return l.data; });
 
-		// Pass 1: mountains into the scene framebuffer.
-		gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-		gl.viewport(0, 0, sceneSize[0], sceneSize[1]);
-		gl.useProgram(sceneProg.prog);
-		gl.activeTexture(gl.TEXTURE0);
-		gl.bindTexture(gl.TEXTURE_2D, heightTex);
-		gl.uniform1i(u.uHeights, 0);
-		gl.uniform2f(u.uView, state.w, h);
-		gl.uniform1f(u.uPx, cfg.render.pixelSize / state.dpr);
-		gl.uniform1i(u.uSmooth, cfg.render.smooth ? 1 : 0);
-		gl.uniform3fv(u.uSky, rgb(cfg.skyColor));
-		gl.uniform1i(u.uCount, n);
-		var en = new Int32Array(MAX_LAYERS), pos = new Float32Array(MAX_LAYERS), per = new Int32Array(MAX_LAYERS), row = new Int32Array(MAX_LAYERS);
-		var grad = new Float32Array(MAX_LAYERS * 2), ct = new Float32Array(MAX_LAYERS * 3), cb = new Float32Array(MAX_LAYERS * 3);
-		for (var i = 0; i < n; i++) {
-			var l = cfg.layers[i], d = state.layers[i];
-			if (!d) continue;
-			en[i] = l.enabled ? 1 : 0;
-			pos[i] = d.pos; per[i] = d.period; row[i] = d.row;
-			grad[i * 2] = l.gradTop * h; grad[i * 2 + 1] = l.gradBottom * h;
-			ct.set(rgb(l.colorTop), i * 3); cb.set(rgb(l.colorBottom), i * 3);
-		}
-		gl.uniform1iv(u.uEnabled, en);
-		gl.uniform1fv(u.uPos, pos);
-		gl.uniform1iv(u.uPeriod, per);
-		gl.uniform1iv(u.uRow, row);
-		gl.uniform2fv(u.uGrad, grad);
-		gl.uniform3fv(u.uColTop, ct);
-		gl.uniform3fv(u.uColBot, cb);
-		var g = cfg.ground;
-		gl.uniform1i(u.uGround, g.enabled ? 1 : 0);
-		gl.uniform2f(u.uGroundGrad, g.top * h, h);
-		gl.uniform3fv(u.uGroundTop, rgb(g.colorTop));
-		gl.uniform3fv(u.uGroundBot, rgb(g.colorBottom));
-		gl.drawArrays(gl.TRIANGLES, 0, 6);
+		// Step 1: paint the mountains, back to front, into the offscreen scene image.
+		gfx.paint(mountainShader, {
+			uHeights: heights,
+			uView: [state.w, h],
+			uPx: cfg.render.pixelSize / state.dpr,
+			uSmooth: cfg.render.smooth,
+			uSky: rgb(cfg.skyColor),
+			uCount: layers.length,
+			uEnabled: layers.map(function (l) { return l.cfg.enabled; }),
+			uPos: layers.map(function (l) { return l.data.pos; }),
+			uPeriod: layers.map(function (l) { return l.data.period; }),
+			uRow: layers.map(function (l) { return l.data.row; }),
+			uGrad: layers.map(function (l) { return [l.cfg.gradTop * h, l.cfg.gradBottom * h]; }),
+			uColTop: layers.map(function (l) { return rgb(l.cfg.colorTop); }),
+			uColBot: layers.map(function (l) { return rgb(l.cfg.colorBottom); }),
+			uGround: g.enabled,
+			uGroundGrad: [g.top * h, h],
+			uGroundTop: rgb(g.colorTop),
+			uGroundBot: rgb(g.colorBottom)
+		}, scene);
 
-		// Pass 2: CRT post-processing to the screen.
-		var c = cfg.crt, p = postProg.u;
-		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-		gl.viewport(0, 0, canvas.width, canvas.height);
-		gl.useProgram(postProg.prog);
-		gl.bindTexture(gl.TEXTURE_2D, sceneTex);
-		gl.uniform1i(p.uScene, 0);
-		gl.uniform2f(p.uRes, canvas.width, canvas.height);
-		gl.uniform1f(p.uTime, time / 1000);
-		gl.uniform1i(p.uCrt, c.enabled ? 1 : 0);
-		gl.uniform1f(p.uCurvature, c.curvature);
-		gl.uniform1f(p.uScanlines, c.scanlines);
-		gl.uniform1f(p.uScanSize, c.scanlineSize * state.dpr);
-		gl.uniform1f(p.uMask, c.mask);
-		gl.uniform1f(p.uAberration, c.aberration * state.dpr);
-		gl.uniform1f(p.uGlow, c.glow);
-		gl.uniform1f(p.uVignette, c.vignette);
-		gl.uniform1f(p.uNoise, c.noise);
-		gl.uniform1f(p.uFlicker, c.flicker);
-		gl.uniform1f(p.uBrightness, c.brightness);
-		gl.drawArrays(gl.TRIANGLES, 0, 6);
+		// Step 2: paint the scene image onto the canvas through the CRT filter.
+		gfx.paint(crtShader, {
+			uScene: scene,
+			uRes: [canvas.width, canvas.height],
+			uTime: time / 1000,
+			uCrt: c.enabled,
+			uCurvature: c.curvature,
+			uScanlines: c.scanlines,
+			uScanSize: c.scanlineSize * state.dpr,
+			uMask: c.mask,
+			uAberration: c.aberration * state.dpr,
+			uGlow: c.glow,
+			uVignette: c.vignette,
+			uNoise: c.noise,
+			uFlicker: c.flicker,
+			uBrightness: c.brightness
+		});
 	}
 
 	function tick(t) {

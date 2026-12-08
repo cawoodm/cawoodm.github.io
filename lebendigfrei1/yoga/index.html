@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LebendigFrei – im Herzen sein (Prototyp Yoga)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #6d8a5f;
+    --sage-dark: #3f5338;
+    --leaf: #a3b68a;
+    --gold: #c4952e;
+    --rose: #be6e78;
+    --ink: #2f3329;
+    --muted: #6c7064;
+    --cream: #f7f4ec;
+    --white: #fff;
+    --script: "Dancing Script", cursive;
+    --serif: "Lora", Georgia, serif;
+    --sans: "Nunito Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--sans); color: var(--ink); line-height: 1.75; font-size: 16px; background: var(--white); }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: min(1170px, 90%); margin: 0 auto; }
+
+  /* Top bar + nav */
+  .topbar { background: var(--sage-dark); color: #dfe6d6; font-size: .8rem; }
+  .topbar .wrap { display: flex; justify-content: space-between; padding: .45rem 0; flex-wrap: wrap; gap: .5rem; }
+  .nav { background: #fff; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 84px; }
+  .nav .brand img { height: 64px; }
+  .nav ul { list-style: none; display: flex; gap: 1.8rem; align-items: center; }
+  .nav ul a { font-weight: 600; font-size: .95rem; color: var(--ink); padding: .4rem 0; border-bottom: 2px solid transparent; }
+  .nav ul a:hover { color: var(--sage); border-color: var(--sage); }
+  .nav ul a.pill { background: var(--sage); color: #fff; padding: .55rem 1.3rem; border-radius: 30px; border: 0; }
+  .nav ul a.pill:hover { background: var(--sage-dark); color: #fff; }
+  .burger { display: none; background: none; border: 0; font-size: 1.7rem; cursor: pointer; color: var(--sage-dark); }
+
+  /* Hero */
+  .hero { position: relative; background: linear-gradient(100deg, rgba(247,244,236,.97) 0%, rgba(247,244,236,.9) 45%, rgba(247,244,236,.2) 70%), linear-gradient(135deg, #b9c7a4, #6d8a5f 60%, #4b6141); overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; min-height: 82vh; gap: 2rem; padding: 4rem 0; }
+  .hero .script { font-family: var(--script); font-size: 2.2rem; color: var(--rose); }
+  .hero h1 { font-family: var(--serif); font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.15; color: var(--sage-dark); margin: .3rem 0 1rem; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { font-size: 1.1rem; color: var(--muted); max-width: 520px; }
+  .hero .actions { margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: .85rem 2rem; border-radius: 40px; font-weight: 700; font-size: .9rem; letter-spacing: .03em; transition: all .25s; }
+  .btn.solid { background: var(--sage); color: #fff; }
+  .btn.solid:hover { background: var(--sage-dark); }
+  .btn.ghost { border: 2px solid var(--sage); color: var(--sage-dark); }
+  .btn.ghost:hover { background: var(--sage); color: #fff; }
+  .hero .mark { justify-self: center; width: min(380px, 80%); background: rgba(255,255,255,.85); border-radius: 50%; padding: 3rem; box-shadow: 0 20px 60px rgba(63,83,56,.25); }
+  .leaf { position: absolute; width: 180px; opacity: .25; pointer-events: none; }
+
+  /* Section headings */
+  section { padding: 6rem 0; position: relative; }
+  .head { text-align: center; max-width: 720px; margin: 0 auto 3.5rem; }
+  .head .script { font-family: var(--script); font-size: 1.9rem; color: var(--rose); }
+  .head h2 { font-family: var(--serif); font-size: clamp(1.9rem, 3.8vw, 2.7rem); color: var(--sage-dark); line-height: 1.25; }
+  .divider { display: flex; align-items: center; justify-content: center; gap: .8rem; margin: 1rem 0; color: var(--leaf); }
+  .divider::before, .divider::after { content: ""; width: 50px; height: 1px; background: var(--leaf); }
+  .head p { color: var(--muted); }
+
+  /* Intro / welcome */
+  .welcome { background: var(--cream); }
+  .welcome .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .welcome .lines { font-family: var(--serif); font-size: 1.6rem; line-height: 1.6; color: var(--sage-dark); }
+  .welcome .lines em { color: var(--gold); font-style: normal; }
+  .welcome p { color: var(--muted); margin-bottom: 1rem; }
+  .welcome blockquote { font-family: var(--script); font-size: 2rem; color: var(--rose); margin: 1.2rem 0; }
+
+  /* Path */
+  .path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2rem; }
+  .path div { background: #fff; border: 1px solid #e5e9dc; border-radius: 14px; padding: 1.6rem 1rem; text-align: center; position: relative; }
+  .path div:not(:last-child)::after { content: "→"; position: absolute; right: -1.05rem; top: 50%; transform: translateY(-50%); color: var(--leaf); font-size: 1.2rem; }
+  .path b { display: block; font-family: var(--serif); color: var(--sage-dark); font-size: 1.1rem; }
+  .path small { color: var(--muted); font-size: .85rem; }
+  .path div:last-child { background: linear-gradient(135deg, var(--gold), var(--rose)); border: 0; }
+  .path div:last-child b, .path div:last-child small { color: #fff; }
+
+  /* Offer cards (Yoga for Life) */
+  .offers { background: var(--cream); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(63,83,56,.08); transition: transform .25s; display: flex; flex-direction: column; }
+  .card:hover { transform: translateY(-6px); }
+  .card .ph { height: 210px; }
+  .card .body { padding: 1.8rem; flex: 1; display: flex; flex-direction: column; }
+  .card .icon { width: 58px; height: 58px; border-radius: 50%; background: var(--sage); color: #fff; display: grid; place-items: center; font-size: 1.5rem; margin: -3.6rem 0 1rem; border: 4px solid #fff; position: relative; z-index: 1; }
+  .card h3 { font-family: var(--serif); color: var(--sage-dark); font-size: 1.45rem; }
+  .card .tag { font-family: var(--script); color: var(--rose); font-size: 1.3rem; margin-bottom: .6rem; }
+  .card p { color: var(--muted); font-size: .95rem; flex: 1; }
+  .card a { margin-top: 1.2rem; font-weight: 700; color: var(--sage); font-size: .9rem; }
+
+  /* Photo placeholder */
+  .ph { position: relative; display: grid; place-items: center; color: rgba(255,255,255,.9); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; }
+  .ph.a { background: linear-gradient(135deg, #c8d4b4, #7f9a6e); }
+  .ph.b { background: linear-gradient(135deg, #e6c3b5, #be6e78); }
+  .ph.c { background: linear-gradient(135deg, #e6d3a4, #c4952e); }
+  .ph.d { background: linear-gradient(135deg, #d9d2c0, #8d8470); }
+
+  /* For whom (Yoga is good for everyone) */
+  .forwhom .grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 4rem; align-items: center; }
+  .forwhom .ph { aspect-ratio: 1; border-radius: 50% 50% 50% 8px; }
+  .checks { list-style: none; margin: 1.5rem 0; }
+  .checks li { padding: .6rem 0 .6rem 2.4rem; position: relative; border-bottom: 1px dashed #dfe4d4; color: var(--muted); }
+  .checks li::before { content: "✓"; position: absolute; left: 0; top: .55rem; width: 26px; height: 26px; border-radius: 50%; background: var(--leaf); color: #fff; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+
+  /* Detail blocks */
+  .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; padding: 3rem 0; }
+  .detail.flip .ph { order: 2; }
+  .detail .ph { aspect-ratio: 4/3; border-radius: 16px; }
+  .detail h3 { font-family: var(--serif); font-size: 2rem; color: var(--sage-dark); line-height: 1.3; }
+  .detail .script { font-family: var(--script); color: var(--rose); font-size: 1.5rem; }
+  .detail p { color: var(--muted); margin: .8rem 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+  .chips span { background: #eef2e6; color: var(--sage-dark); border-radius: 30px; padding: .35rem .9rem; font-size: .85rem; font-weight: 600; }
+  .note { font-size: .85rem; background: #fbf1ef; border-left: 3px solid var(--rose); padding: .8rem 1rem; border-radius: 0 8px 8px 0; color: var(--muted); }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .mini div { background: var(--cream); border-radius: 12px; padding: 1rem; font-size: .9rem; color: var(--muted); }
+  .mini b { color: var(--sage-dark); display: block; font-family: var(--serif); }
+
+  /* Dark band (Control, Body & Mind) */
+  .dark { background: linear-gradient(rgba(47,58,42,.92), rgba(47,58,42,.92)), linear-gradient(135deg, #7f9a6e, #3f5338); color: #e8ede1; text-align: center; }
+  .dark .script { font-family: var(--script); font-size: 2rem; color: #e9c97d; }
+  .dark h2 { font-family: var(--serif); font-size: clamp(1.8rem, 3.6vw, 2.6rem); color: #fff; max-width: 820px; margin: .5rem auto 1.2rem; line-height: 1.35; }
+  .dark p { max-width: 700px; margin: 0 auto; opacity: .9; }
+
+  /* About */
+  .about .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: start; }
+  .about .ph { aspect-ratio: 4/5; border-radius: 200px 200px 16px 16px; }
+  .about p { color: var(--muted); margin-bottom: 1rem; }
+  .about .q { font-family: var(--script); color: var(--rose); font-size: 1.7rem; line-height: 1.35; margin: 1rem 0; }
+  .creds { display: grid; gap: .8rem; margin-top: 1.5rem; }
+  .creds div { display: flex; gap: 1rem; align-items: center; background: var(--cream); border-radius: 12px; padding: .9rem 1.1rem; }
+  .creds b { background: var(--sage); color: #fff; border-radius: 8px; padding: .2rem .6rem; font-size: .85rem; }
+
+  /* Story cards (articles grid) */
+  .story { background: var(--cream); }
+  .stories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
+  .stories article { background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 8px 24px rgba(63,83,56,.06); }
+  .stories .n { font-family: var(--script); font-size: 2.4rem; color: var(--gold); line-height: 1; }
+  .stories h4 { font-family: var(--serif); color: var(--sage-dark); font-size: 1.3rem; margin: .4rem 0 .6rem; }
+  .stories p { color: var(--muted); font-size: .95rem; }
+
+  /* Footer with contact */
+  footer { background: var(--sage-dark); color: #d6decb; padding: 5rem 0 0; }
+  footer .grid { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 3rem; }
+  footer h5 { font-family: var(--serif); color: #fff; font-size: 1.3rem; margin-bottom: 1rem; }
+  footer .logo { background: #fff; border-radius: 14px; padding: 1rem; width: 220px; }
+  footer form { display: grid; gap: .7rem; }
+  footer input, footer textarea { width: 100%; padding: .8rem 1rem; border-radius: 10px; border: 0; font: inherit; background: rgba(255,255,255,.1); color: #fff; }
+  footer input::placeholder, footer textarea::placeholder { color: #b9c3ad; }
+  footer button { justify-self: start; border: 0; cursor: pointer; font-family: inherit; }
+  .copy { margin-top: 4rem; border-top: 1px solid rgba(255,255,255,.12); padding: 1.4rem 0; font-size: .8rem; text-align: center; }
+  .proto { background: #fff3cd; color: #6b5300; font-size: .75rem; text-align: center; padding: .4rem; position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; }
+
+  @media (max-width: 960px) {
+    .burger { display: block; }
+    .nav ul { display: none; position: absolute; top: 84px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: stretch; gap: 0; padding: 1rem 5%; box-shadow: 0 10px 20px rgba(0,0,0,.08); }
+    .nav ul.open { display: flex; }
+    .nav ul a { display: block; padding: .8rem 0; }
+    .nav ul a.pill { text-align: center; margin-top: .5rem; }
+    .hero .wrap, .welcome .grid, .forwhom .grid, .detail, .about .grid, footer .grid { grid-template-columns: 1fr; }
+    .hero .mark { width: 220px; padding: 2rem; }
+    .detail.flip .ph { order: 0; }
+    .cards, .stories { grid-template-columns: 1fr; }
+    .path { grid-template-columns: 1fr; }
+    .path div:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -1.3rem; transform: translateX(50%); }
+    .mini { grid-template-columns: 1fr; }
+    section { padding: 4.5rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap"><span>Systemische Begleitung · Energie Medizin · Himalayan Kriya Yoga</span><span>✉ hallo@lebendigfrei.ch</span></div></div>
+
+<nav class="nav">
+  <div class="wrap">
+    <a href="#top" class="brand"><img src="../assets/logo.png" alt="LebendigFrei – im Herzen sein"></a>
+    <button class="burger" aria-label="Menü" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <ul id="menu">
+      <li><a href="#willkommen">Willkommen</a></li>
+      <li><a href="#angebote">Angebote</a></li>
+      <li><a href="#ueber-mich">Über mich</a></li>
+      <li><a href="#weg">Mein Weg</a></li>
+      <li><a href="#kontakt" class="pill">Erstgespräch</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="leaf" style="top:20px;left:-40px;transform:rotate(-30deg)" viewBox="0 0 100 100"><path d="M10 90 C10 40 40 10 90 10 C90 60 60 90 10 90 Z M10 90 L70 30" fill="none" stroke="#6d8a5f" stroke-width="3"/></svg>
+  <div class="wrap">
+    <div>
+      <div class="script">Willkommen bei lebendigfrei</div>
+      <h1>Raus aus dem Funktionieren.<br><span>Rein ins Leben.</span></h1>
+      <p>Vom Funktionieren zum Leben. Vom Suchen zum Sein. Vom Aussen zurück zu dir. Hier darfst du ankommen – in dir, in deinem Körper, in deinem wahren Sein.</p>
+      <div class="actions">
+        <a href="#kontakt" class="btn solid">Erstgespräch vereinbaren</a>
+        <a href="#angebote" class="btn ghost">Angebote entdecken</a>
+      </div>
+    </div>
+    <img class="mark" src="../assets/logo-mark.png" alt="">
+  </div>
+</header>
+
+<section class="welcome" id="willkommen">
+  <div class="wrap grid">
+    <div>
+      <div class="lines">Vom <em>Schmerz</em> zu Bewusstsein.<br>Von <em>Kontrolle</em> zu Urtrauen.<br>Von <em>Selbstablehnung</em> zu Selbstliebe.</div>
+    </div>
+    <div>
+      <p>Jeder hat ein erfülltes Leben verdient. Bist du bereit, deine Fülle zu leben?</p>
+      <p>Denn ich glaube zutiefst, dass in jedem Menschen die Urkraft lebt, nach der er sucht. Manchmal braucht es nur einen liebevollen Impuls, einen Atemzug oder einen Menschen, der erinnert.</p>
+      <blockquote>«Ich bin hier, um zu erinnern.»</blockquote>
+      <p>…an die eigene Lebendigkeit.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <div class="script">Der Weg</div>
+      <h2>Zurück zu dir, in deine Kraft</h2>
+      <div class="divider">❦</div>
+    </div>
+    <div class="path">
+      <div><b>Erinnerung</b><small>zurück zu dir und deiner Urkraft</small></div>
+      <div><b>Befreiung</b><small>von dem, was nicht deins ist</small></div>
+      <div><b>Verkörperung</b><small>deiner eigenen Wahrheit</small></div>
+      <div><b>Dein Weg</b><small>deinen eigenen Weg gehen</small></div>
+      <div><b>Lebendig frei</b><small>im Herzen sein</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="offers" id="angebote">
+  <div class="wrap">
+    <div class="head">
+      <div class="script">Verschiedene Wege</div>
+      <h2>Eine gemeinsame Ausrichtung</h2>
+      <div class="divider">❦</div>
+      <p>Zurück zu dir. In deine Kraft. In dein Leben.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ph a">Foto</div>
+        <div class="body">
+          <div class="icon">✿</div>
+          <h3>Systemische Begleitung</h3>
+          <div class="tag">für echte Veränderung</div>
+          <p>Für Menschen, die sich selbst wieder näherkommen, innere Stabilität finden und ihren eigenen Weg bewusst gehen möchten.</p>
+          <a href="#begleitung">Mehr erfahren →</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ph b">Foto</div>
+        <div class="body">
+          <div class="icon">🤲</div>
+          <h3>Energie Medizin</h3>
+          <div class="tag">ankommen &amp; loslassen</div>
+          <p>Energetische Körperarbeit als eigenständige Sitzung oder als ergänzende Unterstützung innerhalb einer Begleitung.</p>
+          <a href="#energie">Mehr erfahren →</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ph c">Foto</div>
+        <div class="body">
+          <div class="icon">☀</div>
+          <h3>Himalayan Kriya Yoga</h3>
+          <div class="tag">Atem · Bewegung · Meditation</div>
+          <p>Eine kraftvolle, jahrhundertealte Praxis, die Atem, Bewegung, Meditation und Energie miteinander verbindet.</p>
+          <a href="#kriya">Mehr erfahren →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="forwhom" id="begleitung">
+  <div class="wrap grid">
+    <div class="ph a">Foto</div>
+    <div>
+      <div class="head" style="text-align:left;margin:0">
+        <div class="script">Systemische Begleitung</div>
+        <h2>Du möchtest nicht länger weitermachen wie bisher?</h2>
+      </div>
+      <ul class="checks">
+        <li>Du spürst, dass sich etwas verändern darf.</li>
+        <li>Du drehst dich im Kreis oder hast dich selbst aus den Augen verloren.</li>
+        <li>Du sehnst dich nach mehr Freude, Leichtigkeit und Lebendigkeit.</li>
+        <li>Es geht um deine Beziehung, deinen Beruf, deinen Selbstwert oder deinen Lebensweg.</li>
+      </ul>
+      <p style="color:var(--muted)">In meiner Begleitung öffne ich einen wertfreien Raum. Gemeinsam schauen wir auf wiederkehrende Muster, prägende Erfahrungen, innere Blockaden und Schutzmechanismen. Bei Bedarf fliessen Elemente der energetischen Körperarbeit mit ein. <em>Nicht, um dich zu jemand anderem zu machen – sondern damit du wieder mehr du selbst sein kannst.</em></p>
+      <a href="#kontakt" class="btn solid" style="margin-top:1.5rem">Lass uns kennenlernen</a>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="detail flip" id="energie">
+      <div class="ph b">Foto</div>
+      <div>
+        <div class="script">Energie Medizin</div>
+        <h3>Einfach da sein und wahrnehmen, was sich zeigt.</h3>
+        <p>Es geht nicht darum, alles mit dem Verstand zu verstehen. Durch achtsame Berührung und bewusstes Wahrnehmen kann deine Selbstregulation angeregt und die Verbindung zu deinem Körper vertieft werden.</p>
+        <div class="chips"><span>Tiefe Entspannung</span><span>Innere Ruhe &amp; Weite</span><span>Emotionale Entlastung</span><span>Bewusstes Körpergefühl</span><span>Verbindung zu dir</span><span>Innerer Fluss</span></div>
+        <p class="note">Diese Arbeit dient der Entspannung und Selbsterfahrung. Sie ersetzt keine medizinische oder psychotherapeutische Behandlung.</p>
+      </div>
+    </div>
+    <div class="detail" id="kriya">
+      <div class="ph c">Foto</div>
+      <div>
+        <div class="script">Himalayan Kriya Yoga</div>
+        <h3>Manche Erfahrungen wollen erlebt werden.</h3>
+        <p>Schicht für Schicht nach innen gehen, dein Energiesystem bewusster wahrnehmen und deinem Körper Raum geben, loszulassen, was er nicht länger tragen muss.</p>
+        <div class="mini">
+          <div><b>Atmung, die reinigt</b>aktiviert deine Lebensenergie</div>
+          <div><b>Tapping, das löst</b>befreit von Blockaden und Stress</div>
+          <div><b>Für deinen Körper</b>Durchblutung, Lymphfluss, Immunsystem</div>
+          <div><b>Für dein Inneres</b>Balance, Klarheit, Leichtigkeit, Freiheit</div>
+        </div>
+        <a href="#" class="btn ghost" style="margin-top:1.4rem">▶ Ursprung &amp; Philosophie (Video)</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="vision">
+  <div class="wrap">
+    <div class="script">Meine Vision</div>
+    <h2>«In jedem Menschen lebt bereits die Kraft, nach der er sucht.»</h2>
+    <p>Dass möglichst viele Menschen erfahren dürfen, wie es sich anfühlt, vom Überleben wieder ins Leben zu kommen – und sich Stück für Stück wieder zu erinnern. Vielleicht darf ich genau dieser Mensch für dich sein. 🤍</p>
+  </div>
+</section>
+
+<section class="about" id="ueber-mich">
+  <div class="wrap grid">
+    <div class="ph d">Foto Jessica</div>
+    <div>
+      <div class="head" style="text-align:left;margin:0">
+        <div class="script">Über mich</div>
+        <h2>Was mich ausmacht</h2>
+      </div>
+      <div class="q">«Du bist ein farbiger Mensch, in dem ein ganzes Universum ist.»</div>
+      <p>Ich bin ein vielseitiger, feinfühliger und gleichzeitig feuriger Mensch. Ich liebe die Natur, die Stille und das Meditieren genauso wie wildes Tanzen, tiefgründige Gespräche, Humor und das Leben in all seinen Facetten.</p>
+      <p>Heute begleite ich Menschen mit Feingefühl, Klarheit, Intuition, Humor und Tiefe. Du musst nichts werden. Vielleicht geht es vielmehr darum, dich wieder an das zu erinnern, was längst in dir liegt.</p>
+      <div class="creds">
+        <div><b>2025</b>Wertorientierte systemische Coach und Beraterin – CAS / ISO / ICI</div>
+        <div><b>2026</b>Himalayan Kriya Yoga</div>
+        <div><b>2026</b>Energie Medizin</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="weg">
+  <div class="wrap">
+    <div class="head">
+      <div class="script">Mein Weg</div>
+      <h2>Tiefpunkte wurden zu Wendepunkten</h2>
+      <div class="divider">❦</div>
+      <p>«Krisen sind Angebote des Lebens, sich zu wandeln.»</p>
+    </div>
+    <div class="stories">
+      <article><div class="n">01</div><h4>Funktionieren</h4><p>Lange lebte ich im Überlebensmodus – ich leistete, hielt an Kontrolle fest und suchte im Aussen nach Halt und danach, endlich anzukommen.</p></article>
+      <article><div class="n">02</div><h4>Hinschauen</h4><p>Verluste, Orientierungslosigkeit und körperliche Symptome zwangen mich, genauer hinzuschauen. Ich lernte, Hilfe anzunehmen und zu fühlen.</p></article>
+      <article><div class="n">03</div><h4>Lebendig frei</h4><p>Schicht für Schicht fand ich zu mir zurück. Alles, wonach ich im Aussen gesucht hatte, begann ich in mir selbst wiederzufinden.</p></article>
+    </div>
+  </div>
+</section>
+
+<footer id="kontakt">
+  <div class="wrap grid">
+    <div>
+      <img class="logo" src="../assets/logo.png" alt="LebendigFrei">
+      <p style="margin-top:1rem">Bist du bereit? Dann lass uns kennenlernen.</p>
+    </div>
+    <div>
+      <h5>Kontakt</h5>
+      <p>Jessica · LebendigFrei<br>[Adresse]<br>[Telefon]<br>hallo@lebendigfrei.ch</p>
+    </div>
+    <div>
+      <h5>Unverbindliches Erstgespräch</h5>
+      <form onsubmit="event.preventDefault(); alert('Prototyp: Formular ist noch nicht verbunden.')">
+        <input placeholder="Dein Name">
+        <input placeholder="Deine E-Mail" type="email">
+        <textarea rows="3" placeholder="Was bewegt dich gerade?"></textarea>
+        <button class="btn solid" type="submit">Anfrage senden</button>
+      </form>
+    </div>
+  </div>
+  <div class="copy">© 2026 LebendigFrei · Impressum · Datenschutz</div>
+</footer>
+
+<div class="proto">Prototyp B – Stil «Yoga» · Fotos und Kontaktdaten sind Platzhalter</div>
+
+<script>
+  document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => document.getElementById('menu').classList.remove('open')));
+</script>
+</body>
+</html>

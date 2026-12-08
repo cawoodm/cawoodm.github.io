@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hearth &amp; Wheat Bakery</title>
+  <meta name="description" content="Slow-baked bread and pastries in Rivermill, Vermont">
+  <link rel="stylesheet" href="./css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="#home" class="brand"><img class="logo" src="./images/logo.svg" alt="Hearth &amp; Wheat" width="220" height="56"></a>
+    <nav>
+      <a href="#about"><!--cms:menu_about-->About<!--/cms--></a>
+      <a href="#services"><!--cms:menu_services-->Services<!--/cms--></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <img src="./images/hero-bakery.svg" alt="" width="900" height="500">
+      <div class="hero-text"><!--cms:HERO.md--><h1>Hearth &amp; Wheat Bakery</h1>
+<p>Since 1987 we have baked bread the slow way: long ferments, stone-milled flour, and an oven that has never gone cold.</p>
+<p><strong>Open Tuesday to Sunday, 7am to 4pm</strong></p><!--/cms--></div>
+    </section>
+
+    <section id="about" class="about">
+      <!--cms:image:about-team--><img src="./media/about-team-md.webp?v=a92166ad" srcset="./media/about-team-sm.webp?v=4ac45cde 480w, ./media/about-team-md.webp?v=a92166ad 960w, ./media/about-team-lg.webp?v=b289ca7b 1600w" sizes="(max-width: 760px) 100vw, 50vw" width="960" height="576" alt="" loading="lazy" decoding="async"><!--/cms-->
+      <div><!--cms:ABOUT.md--><h2>About us</h2>
+<p>Everything in our case is made that morning, by hand, by people who live two streets over. Stop in for a warm loaf, a slice of something sweet, or just to say hello.</p>
+<p>This is a demo site for <a href="https://github.com/cawoodm/cmsfree">cmsfree</a>. Add <code>?edit</code> to the address to change it.</p><!--/cms--></div>
+    </section>
+
+    <section id="services" class="services">
+      <img class="banner" src="./images/services-cakes.svg" alt="" width="700" height="420" loading="lazy">
+      <h2><!--cms:services_title-->What we offer<!--/cms--></h2>
+      <ol class="cards"><!--cms:SERVICES.md:items--><li><div><h3>Daily Bread &amp; Pastry</h3>
+<p>Fresh sourdough, rye, and seasonal loaves baked every morning. Pastries are available until we sell out, usually by 11am.</p></div></li>
+<li><div><h3>Custom Cakes</h3>
+<p>Birthdays, weddings, and everything in between.</p></div></li>
+<li><div><h3>Catering</h3>
+<p>Trays of pastries, sandwich loaves, and coffee service for offices and events. Order 48 hours ahead.</p></div></li>
+<li><div><h3>Wholesale</h3>
+<p>We supply bread to a handful of local restaurants and cafés. Get in touch if you would like to carry our loaves.</p></div></li><!--/cms--></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer"><!--cms:footer-->Hearth &amp; Wheat Bakery · 14 Elm Street, Rivermill, VT 05055 · (802) 555-0142<!--/cms--></footer>
+
+  <script src="./cms.js"></script>
+</body>
+</html>
